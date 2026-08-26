@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PacketScope — Basic Network Sniffer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="scanline-overlay" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">◈</span>
+    <div class="brand-text">
+      <h1>PacketScope</h1>
+      <span class="brand-sub">Basic Network Sniffer &middot; CodeAlpha Task 1</span>
+    </div>
+  </div>
+
+  <div class="pulse-wrap" aria-hidden="true">
+    <canvas id="pulseCanvas" width="360" height="48"></canvas>
+  </div>
+
+  <div class="status-cluster">
+    <div class="status-pill" id="privPill">
+      <span class="dot"></span>
+      <span id="privText">checking privileges…</span>
+    </div>
+    <div class="status-pill" id="runPill">
+      <span class="dot"></span>
+      <span id="runText">idle</span>
+    </div>
+  </div>
+</header>
+
+<main class="layout">
+
+  <section class="panel controls" aria-label="Capture controls">
+    <h2 class="panel-title">01 / Capture Setup</h2>
+
+    <div class="field">
+      <label for="ifaceSelect">Interface</label>
+      <select id="ifaceSelect">
+        <option value="">Auto (Scapy default)</option>
+        {% for iface in interfaces %}
+        <option value="{{ iface }}">{{ iface }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="filterInput">BPF filter <span class="hint">optional</span></label>
+      <input id="filterInput" type="text" placeholder='e.g. tcp port 443, udp, icmp' autocomplete="off">
+    </div>
+
+    <fieldset class="field protocols">
+      <legend>Protocols</legend>
+      <label class="chip"><input type="checkbox" value="TCP" checked><span>TCP</span></label>
+      <label class="chip"><input type="checkbox" value="UDP" checked><span>UDP</span></label>
+      <label class="chip"><input type="checkbox" value="ICMP" checked><span>ICMP</span></label>
+      <label class="chip"><input type="checkbox" value="ARP" checked><span>ARP</span></label>
+    </fieldset>
+
+    <div class="btn-row">
+      <button id="startBtn" class="btn btn-primary">Start capture</button>
+      <button id="stopBtn" class="btn btn-ghost" disabled>Stop</button>
+      <button id="clearBtn" class="btn btn-ghost">Clear log</button>
+    </div>
+
+    <div class="btn-row">
+      <button id="downloadBtn" class="btn btn-ghost btn-small">Export JSON</button>
+      <label class="chip toggle"><input type="checkbox" id="autoscrollToggle" checked><span>Autoscroll</span></label>
+    </div>
+
+    <p id="errorBox" class="error-box" hidden></p>
+  </section>
+
+  <section class="panel stats" aria-label="Live statistics">
+    <h2 class="panel-title">02 / Live Stats</h2>
+    <div class="stat-grid">
+      <div class="stat-card">
+        <span class="stat-label">Packets</span>
+        <span class="stat-value" id="statPackets">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Data captured</span>
+        <span class="stat-value" id="statBytes">0 B</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Duration</span>
+        <span class="stat-value" id="statDuration">0s</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Rate</span>
+        <span class="stat-value" id="statRate">0 pkt/s</span>
+      </div>
+    </div>
+
+    <div class="proto-bars" id="protoBars" aria-label="Protocol breakdown"></div>
+  </section>
+
+  <section class="panel log-panel" aria-label="Packet log">
+    <h2 class="panel-title">03 / Packet Log</h2>
+    <div class="log-table-wrap">
+      <table class="log-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Time</th>
+            <th>Proto</th>
+            <th>Source</th>
+            <th></th>
+            <th>Destination</th>
+            <th>Len</th>
+            <th>Flags / TTL</th>
+          </tr>
+        </thead>
+        <tbody id="logBody">
+          <tr class="empty-row"><td colspan="8">No packets yet. Configure a filter and press Start capture.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel detail-panel" aria-label="Packet detail" id="detailPanel">
+    <h2 class="panel-title">04 / Inspector</h2>
+    <div id="detailBody" class="detail-body">
+      <p class="detail-empty">Select a packet from the log to inspect its payload.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <span>PacketScope runs entirely on your machine. No captured traffic leaves this browser session.</span>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
